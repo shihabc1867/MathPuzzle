@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>গণিত ঘর — MathGrid 100</title>
+  <meta name="description" content="১০০ লেভেলের ধাপে ধাপে কঠিন হওয়া গাণিতিক পাজল গেইম (CrossMath Puzzle)" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg-1: #0b1120;
+      --bg-2: #111c33;
+      --card: rgba(30, 41, 59, 0.78);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.45);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.18);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.2);
+      --amber: #f59e0b;
+      --tile-fixed: #1e293b;
+      --tile-op: #312e81;
+      --tile-eq: #334155;
+      --tile-blank: #0f172a;
+      --tile-filled: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.22), transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(16, 185, 129, 0.18), transparent 42%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 12px 28px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #10b981);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      padding: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-logo span {
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .brand-logo span:nth-child(1) { background: #10b981; }
+    .brand-logo span:nth-child(2) { background: #f59e0b; }
+    .brand-logo span:nth-child(3) { background: #f43f5e; }
+    .brand-logo span:nth-child(4) { background: #3b82f6; }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(51, 65, 85, 0.85);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Level Status Bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .level-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .level-badge {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .tier-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+    }
+
+    .tier-1 { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .tier-2 { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .tier-3 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .tier-4 { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.35); }
+    .tier-5 { background: rgba(168, 85, 247, 0.22); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.4); }
+
+    .stats-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stats-right span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Board Container */
+    .board-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .grid {
+      display: grid;
+      gap: 6px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .grid.size-5 {
+      grid-template-columns: repeat(5, minmax(46px, 64px));
+    }
+
+    .grid.size-7 {
+      grid-template-columns: repeat(7, minmax(36px, 50px));
+      gap: 5px;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      position: relative;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .grid.size-7 .cell {
+      font-size: 16px;
+      border-radius: 9px;
+    }
+
+    .cell.empty {
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .cell.fixed {
+      background: var(--tile-fixed);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .cell.op {
+      background: var(--tile-op);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #a5b4fc;
+      font-size: 22px;
+    }
+
+    .grid.size-7 .cell.op {
+      font-size: 18px;
+    }
+
+    .cell.eq {
+      background: var(--tile-eq);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      font-size: 20px;
+    }
+
+    .cell.blank {
+      background: var(--tile-blank);
+      border: 2px dashed rgba(96, 165, 250, 0.6);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .cell.blank.filled {
+      background: linear-gradient(145deg, #2563eb, #1d4ed8);
+      border: 2px solid #60a5fa;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .cell.blank.hinted {
+      background: linear-gradient(145deg, #059669, #047857);
+      border: 2px solid #34d399;
+      cursor: default;
+    }
+
+    .cell.blank.selected {
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+      transform: scale(1.05);
+      z-index: 2;
+    }
+
+    .cell.eq-ok {
+      background: rgba(16, 185, 129, 0.22) !important;
+      border-color: #34d399 !important;
+      color: #a7f3d0 !important;
+    }
+
+    .cell.blank.filled.eq-ok {
+      background: linear-gradient(145deg, #10b981, #059669) !important;
+      border-color: #6ee7b7 !important;
+      color: #fff !important;
+    }
+
+    .cell.eq-bad {
+      background: rgba(244, 63, 94, 0.24) !important;
+      border-color: #fb7185 !important;
+      color: #fecdd3 !important;
+      animation: shake 0.26s ease;
+    }
+
+    .cell.blank.filled.eq-bad {
+      background: linear-gradient(145deg, #e11d48, #be123c) !important;
+      border-color: #fda4af !important;
+      color: #fff !important;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    /* Helper Hint Line */
+    .helper-text {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      min-height: 18px;
+    }
+
+    /* Number Tile Bank */
+    .bank-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bank-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .bank-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      min-height: 52px;
+    }
+
+    .num-tile {
+      min-width: 52px;
+      height: 48px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #334155, #1e293b);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-bottom: 3px solid #0f172a;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .num-tile:hover:not(:disabled) {
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      border-color: #93c5fd;
+      transform: translateY(-2px);
+    }
+
+    .num-tile:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+
+    .num-tile:disabled {
+      opacity: 0.22;
+      cursor: default;
+      transform: none;
+    }
+
+    /* Action Buttons */
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.88);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(51, 65, 85, 0.95);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      border-color: rgba(147, 197, 253, 0.4);
+    }
+
+    .btn.hint {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    /* Victory Modal */
+    .victory-box {
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .victory-stars {
+      font-size: 38px;
+      letter-spacing: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .victory-stats {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 14px 0 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Level Grid */
+    .unlock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .lvl-item {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.1s ease;
+    }
+
+    .lvl-item:hover:not(:disabled) {
+      border-color: #60a5fa;
+      transform: scale(1.04);
+    }
+
+    .lvl-item.done {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    .lvl-item.current {
+      background: rgba(59, 130, 246, 0.3);
+      border: 2px solid #60a5fa;
+    }
+
+    .lvl-item:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .lvl-stars {
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: #fbbf24;
+    }
+
+    @media (max-width: 400px) {
+      .grid.size-7 {
+        grid-template-columns: repeat(7, minmax(32px, 1fr));
+        gap: 4px;
+      }
+      .grid.size-7 .cell {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span>+</span><span>−</span><span>×</span><span>=</span>
+        </div>
+        <div>
+          <div class="brand-title" id="uiTitle">গণিত ঘর</div>
+          <div class="brand-sub" id="uiSub">১০০ লেভেলের গাণিতিক পাজল</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnLang" title="Language">EN</button>
+        <button class="icon-btn" id="btnSound" title="Sound">🔊</button>
+        <button class="icon-btn" id="btnMap" title="Levels">🗺️</button>
+      </div>
+    </header>
+
+    <!-- Status Bar -->
+    <section class="status-bar">
+      <div class="level-info">
+        <span class="level-badge" id="uiLevel">লেভেল ১</span>
+        <span class="tier-pill tier-1" id="uiTier">খুব সহজ</span>
+      </div>
+      <div class="stats-right">
+        <span>⭐ <b id="uiTotalStars">০</b></span>
+        <span>⏱️ <b id="uiTimer">০০:০০</b></span>
+      </div>
+    </section>
+
+    <!-- Main Math Grid -->
+    <main class="board-card">
+      <div class="grid size-5" id="grid"></div>
+      <div class="helper-text" id="uiHelper">খালি ঘরে ক্লিক করে নিচের সংখ্যা বসাও</div>
+    </main>
+
+    <!-- Tile Bank -->
+    <section class="bank-card">
+      <div class="bank-header">
+        <span id="uiBankTitle">সংখ্যা বক্স (ট্যাপ করে বসাও)</span>
+        <span id="uiRemaining">বাকি: ১টি</span>
+      </div>
+      <div class="bank-tiles" id="bank"></div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls">
+      <button class="btn" id="btnClear">🔄 <span id="uiClear">রিসেট</span></button>
+      <button class="btn hint" id="btnHint">💡 <span id="uiHint">হিন্ট</span></button>
+      <button class="btn primary" id="btnPrevNext">⏭️ <span id="uiSkip">লেভেল ম্যাপ</span></button>
+    </section>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="modal-backdrop" id="victoryModal">
+    <div class="modal">
+      <div class="victory-box">
+        <div style="font-size: 42px;">🎉</div>
+        <div class="modal-title" id="vTitle">অসাধারণ! লেভেল সম্পন্ন!</div>
+        <div class="victory-stars" id="vStars">⭐⭐⭐</div>
+        <div class="victory-stats">
+          <span id="vTime">⏱️ ০০:১৫</span>
+          <span id="vHints">💡 হিন্ট: ০</span>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center;">
+          <button class="btn" id="btnReplay" style="flex:1;">🔁 <span id="uiReplay">আবার খেলো</span></button>
+          <button class="btn primary" id="btnNextLevel" style="flex:1.4;">➡️ <span id="uiNext">পরের লেভেল</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Map Modal -->
+  <div class="modal-backdrop" id="mapModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="mTitle">লেভেল ম্যাপ (১–১০০)</div>
+        <button class="icon-btn" id="btnCloseMap">✕</button>
+      </div>
+      <label class="unlock-row">
+        <span id="uiUnlockLabel">🔓 সব লেভেল আনলক (টেস্ট মোড)</span>
+        <input type="checkbox" id="chkUnlockAll" style="width:18px; height:18px; accent-color:#3b82f6; cursor:pointer;" />
+      </label>
+      <div class="level-grid" id="levelGrid"></div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    "use strict";
+
+    // 100 mathematically verified CrossMath levels
+    const LEVELS = [{"id":1,"tier":1,"size":5,"grid":[[2,"+",4,"=",6],["+",null,"+",null,null],[4,"+",4,"=",8],["=",null,"=",null,null],[6,null,8,null,null]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]]],"blanks":[[0,2]]},{"id":2,"tier":1,"size":5,"grid":[[8,"+",5,"=",13],["+",null,"+",null,null],[2,"+",5,"=",7],["=",null,"=",null,null],[10,null,10,null,null]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]]],"blanks":[[0,0]]},{"id":3,"tier":1,"size":5,"grid":[[6,"+",7,"=",13],["+",null,"+",null,null],[6,"+",8,"=",14],["=",null,"=",null,null],[12,null,15,null,null]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]]],"blanks":[[0,2],[2,4]]},{"id":4,"tier":1,"size":5,"grid":[[8,"+",6,"=",14],["+",null,"+",null,null],[2,"+",4,"=",6],["=",null,"=",null,null],[10,null,10,null,null]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]]],"blanks":[[0,2],[2,4]]},{"id":5,"tier":1,"size":5,"grid":[[6,"+",5,"=",11],["+",null,"+",null,null],[7,"+",9,"=",16],["=",null,"=",null,null],[13,null,14,null,null]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]]],"blanks":[[2,4],[4,0]]},{"id":6,"tier":1,"size":5,"grid":[[9,"+",10,"=",19],["+",null,"-",null,null],[12,"-",3,"=",9],["=",null,"=",null,null],[21,null,7,null,null]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]]],"blanks":[[2,0],[2,4]]},{"id":7,"tier":1,"size":5,"grid":[[7,"+",11,"=",18],["+",null,"-",null,null],[6,"-",4,"=",2],["=",null,"=",null,null],[13,null,7,null,null]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]]],"blanks":[[2,2],[4,0]]},{"id":8,"tier":1,"size":5,"grid":[[9,"-",7,"=",2],["+",null,"+",null,null],[9,"-",6,"=",3],["=",null,"=",null,null],[18,null,13,null,null]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]]],"blanks":[[2,4],[4,0],[4,2]]},{"id":9,"tier":1,"size":5,"grid":[[8,"-",4,"=",4],["-",null,"+",null,null],[3,"+",5,"=",8],["=",null,"=",null,null],[5,null,9,null,null]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]]],"blanks":[[0,2],[2,0],[2,2]]},{"id":10,"tier":1,"size":5,"grid":[[10,"+",8,"=",18],["+",null,"+",null,null],[12,"-",6,"=",6],["=",null,"=",null,null],[22,null,14,null,null]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]]],"blanks":[[0,0],[2,2],[4,0]]},{"id":11,"tier":2,"size":5,"grid":[[2,"+",2,"=",4],["+",null,"+",null,"+"],[8,"+",5,"=",13],["=",null,"=",null,"="],[10,"+",7,"=",17]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[2,0],[2,4],[4,2]]},{"id":12,"tier":2,"size":5,"grid":[[12,"-",3,"=",9],["-",null,"+",null,"+"],[10,"-",7,"=",3],["=",null,"=",null,"="],[2,"+",10,"=",12]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[2,2],[2,4],[4,4]]},{"id":13,"tier":2,"size":5,"grid":[[14,"-",9,"=",5],["+",null,"+",null,"+"],[14,"-",12,"=",2],["=",null,"=",null,"="],[28,"-",21,"=",7]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,4],[4,0]]},{"id":14,"tier":2,"size":5,"grid":[[9,"+",18,"=",27],["-",null,"-",null,"-"],[7,"+",2,"=",9],["=",null,"=",null,"="],[2,"+",16,"=",18]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,2],[2,2],[2,4]]},{"id":15,"tier":2,"size":5,"grid":[[10,"+",10,"=",20],["+",null,"-",null,"+"],[3,"-",2,"=",1],["=",null,"=",null,"="],[13,"+",8,"=",21]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[2,2],[4,0],[4,4]]},{"id":16,"tier":2,"size":5,"grid":[[9,"+",3,"=",12],["+",null,"+",null,"+"],[14,"+",2,"=",16],["=",null,"=",null,"="],[23,"+",5,"=",28]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,2],[2,2],[4,4]]},{"id":17,"tier":2,"size":5,"grid":[[19,"+",12,"=",31],["+",null,"+",null,"+"],[14,"+",2,"=",16],["=",null,"=",null,"="],[33,"+",14,"=",47]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[2,0],[4,2],[4,4]]},{"id":18,"tier":2,"size":5,"grid":[[7,"+",11,"=",18],["+",null,"+",null,"+"],[19,"+",13,"=",32],["=",null,"=",null,"="],[26,"+",24,"=",50]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[2,2],[4,2],[4,4]]},{"id":19,"tier":2,"size":5,"grid":[[16,"+",11,"=",27],["-",null,"+",null,"-"],[12,"-",3,"=",9],["=",null,"=",null,"="],[4,"+",14,"=",18]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[2,2],[2,4],[4,2]]},{"id":20,"tier":2,"size":5,"grid":[[3,"+",13,"=",16],["+",null,"+",null,"+"],[7,"+",8,"=",15],["=",null,"=",null,"="],[10,"+",21,"=",31]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,2],[2,2],[2,4]]},{"id":21,"tier":2,"size":5,"grid":[[9,"+",19,"=",28],["+",null,"+",null,"+"],[2,"+",24,"=",26],["=",null,"=",null,"="],[11,"+",43,"=",54]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[2,0],[2,2],[4,0],[4,4]]},{"id":22,"tier":2,"size":5,"grid":[[17,"+",7,"=",24],["+",null,"+",null,"+"],[17,"+",10,"=",27],["=",null,"=",null,"="],[34,"+",17,"=",51]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,2],[0,4],[2,2],[4,0]]},{"id":23,"tier":2,"size":5,"grid":[[4,"+",11,"=",15],["+",null,"+",null,"+"],[20,"+",24,"=",44],["=",null,"=",null,"="],[24,"+",35,"=",59]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,2],[2,2],[4,0]]},{"id":24,"tier":2,"size":5,"grid":[[2,"+",24,"=",26],["+",null,"+",null,"+"],[19,"+",17,"=",36],["=",null,"=",null,"="],[21,"+",41,"=",62]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[2,4],[4,2],[4,4]]},{"id":25,"tier":2,"size":5,"grid":[[23,"-",13,"=",10],["+",null,"-",null,"+"],[13,"+",6,"=",19],["=",null,"=",null,"="],[36,"-",7,"=",29]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,2],[0,4],[2,2],[2,4]]},{"id":26,"tier":3,"size":5,"grid":[[2,"*",2,"=",4],["+",null,"*",null,"-"],[4,"-",2,"=",2],["=",null,"=",null,"="],[6,"-",4,"=",2]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[2,2],[2,4],[4,0],[4,2]]},{"id":27,"tier":3,"size":5,"grid":[[12,"*",9,"=",108],["+",null,"*",null,"+"],[12,"+",12,"=",24],["=",null,"=",null,"="],[24,"+",108,"=",132]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,4],[2,4],[4,0]]},{"id":28,"tier":3,"size":5,"grid":[[9,"*",3,"=",27],["+",null,"*",null,"-"],[13,"+",4,"=",17],["=",null,"=",null,"="],[22,"-",12,"=",10]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,2],[2,0],[2,4],[4,4]]},{"id":29,"tier":3,"size":5,"grid":[[15,"+",9,"=",24],["*",null,"*",null,"-"],[3,"+",3,"=",6],["=",null,"=",null,"="],[45,"-",27,"=",18]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,2],[2,0],[2,4]]},{"id":30,"tier":3,"size":5,"grid":[[4,"*",4,"=",16],["*",null,"+",null,"+"],[11,"*",2,"=",22],["=",null,"=",null,"="],[44,"-",6,"=",38]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,2],[2,0],[2,2],[4,0]]},{"id":31,"tier":3,"size":5,"grid":[[8,"*",3,"=",24],["*",null,"*",null,"-"],[4,"-",3,"=",1],["=",null,"=",null,"="],[32,"-",9,"=",23]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[2,2],[2,4],[4,2]]},{"id":32,"tier":3,"size":5,"grid":[[4,"*",4,"=",16],["+",null,"+",null,"+"],[12,"-",4,"=",8],["=",null,"=",null,"="],[16,"+",8,"=",24]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,2],[2,2],[4,0]]},{"id":33,"tier":3,"size":5,"grid":[[3,"*",11,"=",33],["+",null,"*",null,"-"],[5,"-",2,"=",3],["=",null,"=",null,"="],[8,"+",22,"=",30]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,4],[2,0],[2,4],[4,0],[4,2]]},{"id":34,"tier":3,"size":5,"grid":[[12,"-",8,"=",4],["+",null,"*",null,"-"],[5,"-",2,"=",3],["=",null,"=",null,"="],[17,"-",16,"=",1]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,4],[2,2],[4,2],[4,4]]},{"id":35,"tier":3,"size":5,"grid":[[5,"*",8,"=",40],["+",null,"*",null,"+"],[4,"+",5,"=",9],["=",null,"=",null,"="],[9,"+",40,"=",49]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,4],[2,4],[4,0],[4,2]]},{"id":36,"tier":3,"size":5,"grid":[[7,"*",6,"=",42],["*",null,"+",null,"+"],[8,"-",3,"=",5],["=",null,"=",null,"="],[56,"-",9,"=",47]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,2],[2,2],[4,0],[4,4]]},{"id":37,"tier":3,"size":5,"grid":[[8,"+",10,"=",18],["+",null,"*",null,"+"],[10,"*",12,"=",120],["=",null,"=",null,"="],[18,"+",120,"=",138]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[2,0],[2,2],[4,2],[4,4]]},{"id":38,"tier":3,"size":5,"grid":[[14,"-",6,"=",8],["+",null,"-",null,"+"],[10,"*",2,"=",20],["=",null,"=",null,"="],[24,"+",4,"=",28]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,4],[2,2],[4,0],[4,4]]},{"id":39,"tier":3,"size":5,"grid":[[5,"+",4,"=",9],["*",null,"+",null,"*"],[15,"-",8,"=",7],["=",null,"=",null,"="],[75,"-",12,"=",63]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,2],[0,4],[2,0],[2,4],[4,0]]},{"id":40,"tier":3,"size":5,"grid":[[3,"*",11,"=",33],["+",null,"-",null,"-"],[6,"*",5,"=",30],["=",null,"=",null,"="],[9,"-",6,"=",3]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[2,0],[2,4],[4,2],[4,4]]},{"id":41,"tier":3,"size":5,"grid":[[24,"+",24,"=",48],["/",null,"/",null,"/"],[2,"*",4,"=",8],["=",null,"=",null,"="],[12,"-",6,"=",6]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,4],[2,2],[4,2],[4,4]]},{"id":42,"tier":3,"size":5,"grid":[[30,"/",5,"=",6],["+",null,"+",null,"*"],[13,"-",8,"=",5],["=",null,"=",null,"="],[43,"-",13,"=",30]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,2],[2,0],[2,4],[4,4]]},{"id":43,"tier":3,"size":5,"grid":[[36,"/",9,"=",4],["-",null,"+",null,"+"],[15,"/",5,"=",3],["=",null,"=",null,"="],[21,"-",14,"=",7]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,2],[2,2],[2,4],[4,0],[4,4]]},{"id":44,"tier":3,"size":5,"grid":[[12,"-",7,"=",5],["*",null,"+",null,"+"],[6,"/",2,"=",3],["=",null,"=",null,"="],[72,"/",9,"=",8]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,4],[2,2],[4,0],[4,4]]},{"id":45,"tier":3,"size":5,"grid":[[14,"*",14,"=",196],["/",null,"/",null,"/"],[7,"*",7,"=",49],["=",null,"=",null,"="],[2,"+",2,"=",4]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,2],[2,4],[4,0],[4,4]]},{"id":46,"tier":3,"size":5,"grid":[[11,"*",6,"=",66],["*",null,"+",null,"+"],[6,"+",6,"=",12],["=",null,"=",null,"="],[66,"+",12,"=",78]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[0,2],[2,0],[2,2],[4,4]]},{"id":47,"tier":3,"size":5,"grid":[[24,"/",12,"=",2],["/",null,"+",null,"+"],[12,"+",15,"=",27],["=",null,"=",null,"="],[2,"+",27,"=",29]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,0],[2,0],[2,4],[4,2],[4,4]]},{"id":48,"tier":3,"size":5,"grid":[[10,"+",5,"=",15],["*",null,"-",null,"*"],[21,"/",3,"=",7],["=",null,"=",null,"="],[210,"/",2,"=",105]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,4],[2,0],[2,2],[4,0],[4,2]]},{"id":49,"tier":3,"size":5,"grid":[[27,"/",9,"=",3],["+",null,"*",null,"*"],[18,"/",3,"=",6],["=",null,"=",null,"="],[45,"-",27,"=",18]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,4],[2,0],[2,2],[4,0],[4,4]]},{"id":50,"tier":3,"size":5,"grid":[[14,"*",4,"=",56],["/",null,"/",null,"/"],[7,"*",2,"=",14],["=",null,"=",null,"="],[2,"+",2,"=",4]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,0],[2,1],[2,2],[2,3],[2,4]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,2],[1,2],[2,2],[3,2],[4,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]]],"blanks":[[0,2],[0,4],[2,0],[4,2],[4,4]]},{"id":51,"tier":4,"size":7,"grid":[[19,"-",9,"=",10,null,null],["-",null,null,null,"/",null,null],[5,null,35,"/",5,"=",7],["=",null,"/",null,"=",null,"*"],[14,"/",7,"=",2,null,11],[null,null,"=",null,null,null,"="],[null,null,5,"+",72,"=",77]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,4],[2,0],[2,2],[2,6],[6,2],[6,4]]},{"id":52,"tier":4,"size":7,"grid":[[18,"+",22,"=",40,null,null],["*",null,null,null,"/",null,null],[8,null,12,"-",10,"=",2],["=",null,"+",null,"=",null,"+"],[144,"-",140,"=",4,null,74],[null,null,"=",null,null,null,"="],[null,null,152,"/",2,"=",76]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[2,0],[2,2],[2,4],[4,2],[4,4],[6,6]]},{"id":53,"tier":4,"size":7,"grid":[[3,"*",11,"=",33,null,null],["*",null,null,null,"-",null,null],[15,null,140,"*",2,"=",280],["=",null,"/",null,"=",null,"/"],[45,"-",14,"=",31,null,8],[null,null,"=",null,null,null,"="],[null,null,10,"+",25,"=",35]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,2],[2,4],[6,6]]},{"id":54,"tier":4,"size":7,"grid":[[23,"*",6,"=",138,null,null],["-",null,null,null,"/",null,null],[11,null,7,"-",3,"=",4],["=",null,"*",null,"=",null,"+"],[12,"+",34,"=",46,null,13],[null,null,"=",null,null,null,"="],[null,null,238,"/",14,"=",17]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[4,0],[4,4],[4,6]]},{"id":55,"tier":4,"size":7,"grid":[[40,"+",12,"=",52,null,null],["/",null,null,null,"-",null,null],[10,null,2,"*",24,"=",48],["=",null,"+",null,"=",null,"/"],[4,"*",7,"=",28,null,2],[null,null,"=",null,null,null,"="],[null,null,9,"+",15,"=",24]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,2],[4,2],[4,4],[6,2],[6,6]]},{"id":56,"tier":4,"size":7,"grid":[[36,"/",12,"=",3,null,null],["+",null,null,null,"*",null,null],[16,null,12,"-",2,"=",10],["=",null,"+",null,"=",null,"+"],[52,"-",46,"=",6,null,19],[null,null,"=",null,null,null,"="],[null,null,58,"/",2,"=",29]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,0],[0,2],[2,2],[2,6],[4,0],[4,4]]},{"id":57,"tier":4,"size":7,"grid":[[16,"/",2,"=",8,null,null],["+",null,null,null,"*",null,null],[5,null,10,"*",21,"=",210],["=",null,"+",null,"=",null,"-"],[21,"*",8,"=",168,null,26],[null,null,"=",null,null,null,"="],[null,null,18,"+",166,"=",184]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,4],[4,2],[4,6],[6,2],[6,6]]},{"id":58,"tier":4,"size":7,"grid":[[36,"/",6,"=",6,null,null],["-",null,null,null,"/",null,null],[20,null,11,"*",3,"=",33],["=",null,"+",null,"=",null,"-"],[16,"-",14,"=",2,null,28],[null,null,"=",null,null,null,"="],[null,null,25,"/",5,"=",5]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,4],[2,6],[4,2],[4,4],[6,2],[6,6]]},{"id":59,"tier":4,"size":7,"grid":[[8,"*",8,"=",64,null,null],["+",null,null,null,"-",null,null],[19,null,90,"-",61,"=",29],["=",null,"/",null,"=",null,"-"],[27,"/",9,"=",3,null,2],[null,null,"=",null,null,null,"="],[null,null,10,"+",17,"=",27]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,2],[0,4],[2,2],[4,0],[4,4],[6,6]]},{"id":60,"tier":4,"size":7,"grid":[[21,"/",3,"=",7,null,null],["/",null,null,null,"+",null,null],[3,null,22,"+",4,"=",26],["=",null,"+",null,"=",null,"*"],[7,"+",4,"=",11,null,7],[null,null,"=",null,null,null,"="],[null,null,26,"*",7,"=",182]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,0],[0,2],[2,4],[2,6],[4,2],[6,4]]},{"id":61,"tier":4,"size":7,"grid":[[48,"/",12,"=",4,null,null],["/",null,null,null,"+",null,null],[12,null,4,"+",4,"=",8],["=",null,"/",null,"=",null,"*"],[4,"*",2,"=",8,null,2],[null,null,"=",null,null,null,"="],[null,null,2,"*",8,"=",16]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,2],[0,4],[2,6],[4,0],[4,2],[6,2],[6,6]]},{"id":62,"tier":4,"size":7,"grid":[[16,"-",7,"=",9,null,null],["*",null,null,null,"-",null,null],[10,null,32,"/",8,"=",4],["=",null,"+",null,"=",null,"+"],[160,"/",160,"=",1,null,192],[null,null,"=",null,null,null,"="],[null,null,192,"+",4,"=",196]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,0],[2,0],[2,2],[2,4],[4,2],[4,4],[4,6]]},{"id":63,"tier":4,"size":7,"grid":[[7,"-",4,"=",3,null,null],["*",null,null,null,"+",null,null],[3,null,98,"+",4,"=",102],["=",null,"/",null,"=",null,"/"],[21,"-",14,"=",7,null,6],[null,null,"=",null,null,null,"="],[null,null,7,"+",10,"=",17]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,4],[2,4],[2,6],[4,0],[4,2],[4,6],[6,4]]},{"id":64,"tier":4,"size":7,"grid":[[5,"*",20,"=",100,null,null],["-",null,null,null,"-",null,null],[3,null,34,"+",12,"=",46],["=",null,"+",null,"=",null,"-"],[2,"*",44,"=",88,null,33],[null,null,"=",null,null,null,"="],[null,null,78,"/",6,"=",13]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,6],[4,0],[4,4],[6,2]]},{"id":65,"tier":4,"size":7,"grid":[[18,"*",10,"=",180,null,null],["*",null,null,null,"-",null,null],[6,null,84,"+",171,"=",255],["=",null,"/",null,"=",null,"/"],[108,"/",12,"=",9,null,5],[null,null,"=",null,null,null,"="],[null,null,7,"+",44,"=",51]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,2],[0,4],[2,2],[2,4],[4,0],[4,6],[6,4]]},{"id":66,"tier":4,"size":7,"grid":[[34,"-",25,"=",9,null,null],["+",null,null,null,"*",null,null],[17,null,90,"/",9,"=",10],["=",null,"-",null,"=",null,"/"],[51,"+",30,"=",81,null,2],[null,null,"=",null,null,null,"="],[null,null,60,"/",12,"=",5]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,4],[4,0],[4,2],[6,2]]},{"id":67,"tier":4,"size":7,"grid":[[34,"/",2,"=",17,null,null],["*",null,null,null,"*",null,null],[10,null,14,"*",2,"=",28],["=",null,"+",null,"=",null,"-"],[340,"/",10,"=",34,null,13],[null,null,"=",null,null,null,"="],[null,null,24,"-",9,"=",15]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[2,0],[4,2],[4,4],[4,6],[6,2],[6,4]]},{"id":68,"tier":4,"size":7,"grid":[[32,"+",16,"=",48,null,null],["-",null,null,null,"/",null,null],[20,null,24,"/",3,"=",8],["=",null,"/",null,"=",null,"+"],[12,"+",4,"=",16,null,34],[null,null,"=",null,null,null,"="],[null,null,6,"*",7,"=",42]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,0],[0,2],[2,4],[2,6],[4,6],[6,2],[6,4]]},{"id":69,"tier":4,"size":7,"grid":[[12,"/",2,"=",6,null,null],["/",null,null,null,"/",null,null],[2,null,18,"*",2,"=",36],["=",null,"/",null,"=",null,"-"],[6,"/",2,"=",3,null,24],[null,null,"=",null,null,null,"="],[null,null,9,"+",3,"=",12]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,4],[4,0],[4,2],[4,6]]},{"id":70,"tier":4,"size":7,"grid":[[6,"*",19,"=",114,null,null],["+",null,null,null,"/",null,null],[9,null,9,"-",6,"=",3],["=",null,"+",null,"=",null,"+"],[15,"+",4,"=",19,null,62],[null,null,"=",null,null,null,"="],[null,null,13,"*",5,"=",65]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,2],[2,2],[2,4],[4,0],[4,4],[6,4],[6,6]]},{"id":71,"tier":4,"size":7,"grid":[[44,"/",4,"=",11,null,null],["/",null,null,null,"+",null,null],[4,null,18,"*",9,"=",162],["=",null,"/",null,"=",null,"-"],[11,"+",9,"=",20,null,38],[null,null,"=",null,null,null,"="],[null,null,2,"*",62,"=",124]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,2],[2,4],[4,6],[6,4],[6,6]]},{"id":72,"tier":4,"size":7,"grid":[[35,"-",7,"=",28,null,null],["/",null,null,null,"+",null,null],[5,null,33,"+",14,"=",47],["=",null,"-",null,"=",null,"+"],[7,"*",6,"=",42,null,223],[null,null,"=",null,null,null,"="],[null,null,27,"*",10,"=",270]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,0],[0,4],[2,0],[2,2],[2,6],[4,2],[4,4],[6,6]]},{"id":73,"tier":4,"size":7,"grid":[[33,"-",24,"=",9,null,null],["-",null,null,null,"+",null,null],[2,null,70,"-",12,"=",58],["=",null,"/",null,"=",null,"-"],[31,"-",10,"=",21,null,9],[null,null,"=",null,null,null,"="],[null,null,7,"*",7,"=",49]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,4],[2,2],[2,4],[4,0],[4,2],[4,6],[6,4]]},{"id":74,"tier":4,"size":7,"grid":[[44,"+",13,"=",57,null,null],["/",null,null,null,"+",null,null],[4,null,36,"*",8,"=",288],["=",null,"+",null,"=",null,"-"],[11,"+",54,"=",65,null,185],[null,null,"=",null,null,null,"="],[null,null,90,"+",13,"=",103]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[2,0],[2,2],[2,6],[4,0],[4,4],[4,6],[6,2],[6,4]]},{"id":75,"tier":4,"size":7,"grid":[[20,"+",12,"=",32,null,null],["/",null,null,null,"+",null,null],[5,null,18,"+",4,"=",22],["=",null,"/",null,"=",null,"-"],[4,"*",9,"=",36,null,4],[null,null,"=",null,null,null,"="],[null,null,2,"*",9,"=",18]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,2],[2,0],[2,2],[2,4],[4,4],[4,6],[6,4]]},{"id":76,"tier":4,"size":7,"grid":[[14,"+",30,"=",44,null,null],["*",null,null,null,"-",null,null],[12,null,35,"+",18,"=",53],["=",null,"+",null,"=",null,"+"],[168,"-",142,"=",26,null,6],[null,null,"=",null,null,null,"="],[null,null,177,"/",3,"=",59]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,4],[2,0],[2,2],[4,0],[4,4],[4,6],[6,2],[6,6]]},{"id":77,"tier":4,"size":7,"grid":[[10,"+",22,"=",32,null,null],["*",null,null,null,"-",null,null],[5,null,33,"-",7,"=",26],["=",null,"*",null,"=",null,"+"],[50,"/",2,"=",25,null,21],[null,null,"=",null,null,null,"="],[null,null,66,"-",19,"=",47]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,2],[2,0],[2,2],[2,6],[4,2],[4,4],[6,4]]},{"id":78,"tier":4,"size":7,"grid":[[40,"/",8,"=",5,null,null],["+",null,null,null,"-",null,null],[35,null,41,"-",2,"=",39],["=",null,"-",null,"=",null,"+"],[75,"/",25,"=",3,null,25],[null,null,"=",null,null,null,"="],[null,null,16,"*",4,"=",64]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,4],[2,0],[2,2],[2,4],[4,0],[4,6],[6,2],[6,4]]},{"id":79,"tier":4,"size":7,"grid":[[36,"/",2,"=",18,null,null],["/",null,null,null,"-",null,null],[9,null,6,"*",16,"=",96],["=",null,"+",null,"=",null,"+"],[4,"/",2,"=",2,null,20],[null,null,"=",null,null,null,"="],[null,null,8,"+",108,"=",116]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,4],[4,2],[4,6],[6,2],[6,4]]},{"id":80,"tier":4,"size":7,"grid":[[20,"/",5,"=",4,null,null],["-",null,null,null,"/",null,null],[7,null,23,"+",2,"=",25],["=",null,"-",null,"=",null,"+"],[13,"-",11,"=",2,null,47],[null,null,"=",null,null,null,"="],[null,null,12,"*",6,"=",72]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,0],[0,4],[2,6],[4,0],[4,2],[4,6],[6,2],[6,4]]},{"id":81,"tier":5,"size":7,"grid":[[60,"/",12,"=",5,null,null],["/",null,null,null,"+",null,null],[10,null,9,"+",39,"=",48],["=",null,"*",null,"=",null,"+"],[6,"+",38,"=",44,null,3],[null,null,"=",null,null,null,"="],[null,null,342,"-",291,"=",51]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,4],[2,0],[2,2],[2,6],[4,4],[6,4],[6,6]]},{"id":82,"tier":5,"size":7,"grid":[[40,"/",10,"=",4,null,null],["+",null,null,null,"/",null,null],[2,null,28,"+",2,"=",30],["=",null,"+",null,"=",null,"+"],[42,"/",21,"=",2,null,411],[null,null,"=",null,null,null,"="],[null,null,49,"*",9,"=",441]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,2],[4,0],[4,2],[4,6],[6,6]]},{"id":83,"tier":5,"size":7,"grid":[[40,"+",14,"=",54,null,null],["/",null,null,null,"-",null,null],[4,null,7,"+",25,"=",32],["=",null,"*",null,"=",null,"-"],[10,"+",19,"=",29,null,22],[null,null,"=",null,null,null,"="],[null,null,133,"-",123,"=",10]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,2],[2,0],[2,2],[2,4],[4,0],[4,4],[6,4],[6,6]]},{"id":84,"tier":5,"size":7,"grid":[[36,"/",9,"=",4,null,null],["/",null,null,null,"-",null,null],[9,null,21,"+",3,"=",24],["=",null,"*",null,"=",null,"+"],[4,"/",4,"=",1,null,564],[null,null,"=",null,null,null,"="],[null,null,84,"*",7,"=",588]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,4],[2,0],[2,6],[4,2],[4,4],[4,6],[6,2],[6,4]]},{"id":85,"tier":5,"size":7,"grid":[[36,"-",35,"=",1,null,null],["/",null,null,null,"+",null,null],[12,null,10,"*",51,"=",510],["=",null,"*",null,"=",null,"-"],[3,"+",49,"=",52,null,16],[null,null,"=",null,null,null,"="],[null,null,490,"+",4,"=",494]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,2],[2,0],[2,6],[4,2],[4,4],[6,2],[6,6]]},{"id":86,"tier":5,"size":7,"grid":[[34,"-",6,"=",28,null,null],["+",null,null,null,"*",null,null],[43,null,72,"/",8,"=",9],["=",null,"+",null,"=",null,"+"],[77,"+",147,"=",224,null,201],[null,null,"=",null,null,null,"="],[null,null,219,"-",9,"=",210]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,2],[4,2],[4,4],[6,4],[6,6]]},{"id":87,"tier":5,"size":7,"grid":[[12,"-",2,"=",10,null,null],["+",null,null,null,"*",null,null],[48,null,120,"+",60,"=",180],["=",null,"/",null,"=",null,"/"],[60,"*",10,"=",600,null,9],[null,null,"=",null,null,null,"="],[null,null,12,"+",8,"=",20]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,4],[2,2],[2,6],[4,0],[4,2],[4,6],[6,4]]},{"id":88,"tier":5,"size":7,"grid":[[18,"*",24,"=",432,null,null],["/",null,null,null,"/",null,null],[9,null,40,"+",2,"=",42],["=",null,"+",null,"=",null,"-"],[2,"*",108,"=",216,null,5],[null,null,"=",null,null,null,"="],[null,null,148,"/",4,"=",37]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,2],[2,4],[4,0],[4,2],[4,6]]},{"id":89,"tier":5,"size":7,"grid":[[40,"/",10,"=",4,null,null],["/",null,null,null,"/",null,null],[10,null,4,"*",2,"=",8],["=",null,"/",null,"=",null,"*"],[4,"/",2,"=",2,null,7],[null,null,"=",null,null,null,"="],[null,null,2,"+",54,"=",56]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,2],[2,4],[2,6],[4,2],[4,4],[4,6],[6,2]]},{"id":90,"tier":5,"size":7,"grid":[[18,"*",2,"=",36,null,null],["*",null,null,null,"*",null,null],[3,null,19,"-",9,"=",10],["=",null,"*",null,"=",null,"+"],[54,"*",6,"=",324,null,28],[null,null,"=",null,null,null,"="],[null,null,114,"/",3,"=",38]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,0],[0,4],[2,0],[2,6],[4,2],[4,4],[6,4],[6,6]]},{"id":91,"tier":5,"size":7,"grid":[[51,"*",7,"=",357,null,null],["-",null,null,null,"-",null,null],[8,null,8,"+",266,"=",274],["=",null,"+",null,"=",null,"/"],[43,"+",48,"=",91,null,2],[null,null,"=",null,null,null,"="],[null,null,56,"+",81,"=",137]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,4],[2,2],[2,4],[4,0],[4,2],[4,6],[6,4],[6,6]]},{"id":92,"tier":5,"size":7,"grid":[[16,"+",2,"=",18,null,null],["+",null,null,null,"/",null,null],[7,null,26,"-",2,"=",24],["=",null,"*",null,"=",null,"+"],[23,"-",14,"=",9,null,348],[null,null,"=",null,null,null,"="],[null,null,364,"+",8,"=",372]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,0],[0,2],[2,2],[2,6],[4,0],[4,4],[4,6],[6,2],[6,4]]},{"id":93,"tier":5,"size":7,"grid":[[72,"/",3,"=",24,null,null],["/",null,null,null,"-",null,null],[12,null,28,"+",21,"=",49],["=",null,"-",null,"=",null,"*"],[6,"/",2,"=",3,null,6],[null,null,"=",null,null,null,"="],[null,null,26,"+",268,"=",294]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,2],[2,0],[2,4],[4,2],[4,4],[4,6],[6,2],[6,6]]},{"id":94,"tier":5,"size":7,"grid":[[55,"*",4,"=",220,null,null],["-",null,null,null,"/",null,null],[38,null,58,"*",10,"=",580],["=",null,"*",null,"=",null,"/"],[17,"+",5,"=",22,null,20],[null,null,"=",null,null,null,"="],[null,null,290,"/",10,"=",29]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,2],[2,6],[4,0],[4,4],[4,6],[6,2]]},{"id":95,"tier":5,"size":7,"grid":[[36,"-",6,"=",30,null,null],["/",null,null,null,"+",null,null],[6,null,45,"-",24,"=",21],["=",null,"/",null,"=",null,"+"],[6,"*",9,"=",54,null,33],[null,null,"=",null,null,null,"="],[null,null,5,"+",49,"=",54]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,2],[2,4],[4,0],[4,6],[6,2],[6,6]]},{"id":96,"tier":5,"size":7,"grid":[[63,"/",3,"=",21,null,null],["/",null,null,null,"-",null,null],[9,null,8,"*",6,"=",48],["=",null,"+",null,"=",null,"/"],[7,"+",8,"=",15,null,24],[null,null,"=",null,null,null,"="],[null,null,16,"/",8,"=",2]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,0],[0,2],[2,0],[2,2],[2,4],[4,4],[4,6],[6,4],[6,6]]},{"id":97,"tier":5,"size":7,"grid":[[13,"*",6,"=",78,null,null],["+",null,null,null,"+",null,null],[3,null,66,"-",2,"=",64],["=",null,"*",null,"=",null,"/"],[16,"*",5,"=",80,null,4],[null,null,"=",null,null,null,"="],[null,null,330,"-",314,"=",16]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,2],[0,4],[2,0],[2,2],[2,4],[4,0],[4,2],[6,4],[6,6]]},{"id":98,"tier":5,"size":7,"grid":[[48,"/",12,"=",4,null,null],["/",null,null,null,"-",null,null],[2,null,32,"+",2,"=",34],["=",null,"-",null,"=",null,"+"],[24,"-",22,"=",2,null,16],[null,null,"=",null,null,null,"="],[null,null,10,"*",5,"=",50]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,0],[0,2],[2,0],[2,6],[4,2],[4,4],[4,6],[6,2],[6,4]]},{"id":99,"tier":5,"size":7,"grid":[[57,"+",34,"=",91,null,null],["/",null,null,null,"-",null,null],[3,null,47,"+",75,"=",122],["=",null,"*",null,"=",null,"*"],[19,"-",3,"=",16,null,2],[null,null,"=",null,null,null,"="],[null,null,141,"+",103,"=",244]],"eqs":[[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]]],"blanks":[[0,0],[0,2],[2,0],[2,4],[2,6],[4,2],[4,6],[6,2],[6,4]]},{"id":100,"tier":5,"size":7,"grid":[[33,"/",3,"=",11,null,null],["+",null,null,null,"+",null,null],[73,null,36,"+",80,"=",116],["=",null,"*",null,"=",null,"+"],[106,"-",15,"=",91,null,64],[null,null,"=",null,null,null,"="],[null,null,540,"/",3,"=",180]],"eqs":[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[2,2],[2,3],[2,4],[2,5],[2,6]],[[4,0],[4,1],[4,2],[4,3],[4,4]],[[6,2],[6,3],[6,4],[6,5],[6,6]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[2,2],[3,2],[4,2],[5,2],[6,2]],[[0,4],[1,4],[2,4],[3,4],[4,4]],[[2,6],[3,6],[4,6],[5,6],[6,6]]],"blanks":[[0,0],[0,2],[2,0],[2,2],[2,4],[4,4],[4,6],[6,2],[6,6]]}];
+
+    const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    const OP_SYMBOLS = { '+': '+', '-': '−', '*': '×', '/': '÷', '=': '=' };
+
+    const TEXT = {
+      bn: {
+        title: 'গণিত ঘর',
+        sub: '১০০ লেভেলের গাণিতিক পাজল',
+        langBtn: 'EN',
+        level: (n) => `লেভেল ${toDigits(n)}`,
+        tiers: { 1: 'খুব সহজ', 2: 'সহজ', 3: 'মাঝারি', 4: 'কঠিন', 5: 'মাস্টার' },
+        helper: 'খালি ঘর সিলেক্ট করে নিচের সংখ্যা বসাও (বা বসানো ঘরে ট্যাপ করে সরাও)',
+        bankTitle: 'সংখ্যা বক্স (ট্যাপ করে বসাও)',
+        remaining: (n) => `বাকি: ${toDigits(n)}টি`,
+        clear: 'রিসেট',
+        hint: 'হিন্ট',
+        mapBtn: 'লেভেল ম্যাপ',
+        vTitle: (n) => n === 100 ? '🏆 অভিনন্দন! সব ১০০ লেভেল জয় করেছ!' : `অসাধারণ! লেভেল ${toDigits(n)} সম্পন্ন!`,
+        vHints: (n) => `💡 হিন্ট: ${toDigits(n)}`,
+        replay: 'আবার খেলো',
+        next: 'পরের লেভেল',
+        mTitle: 'লেভেল ম্যাপ (১–১০০)',
+        unlock: '🔓 সব লেভেল আনলক (টেস্ট মোড)',
+        allDone: 'সব ঘর ভরা হয়েছে, সমীকরণগুলো মিলছে কিনা দেখো!'
+      },
+      en: {
+        title: 'MathGrid 100',
+        sub: '100-Level CrossMath Puzzle',
+        langBtn: 'বাংলা',
+        level: (n) => `Level ${n}`,
+        tiers: { 1: 'Very Easy', 2: 'Easy', 3: 'Medium', 4: 'Hard', 5: 'Master' },
+        helper: 'Select an empty cell and tap a number tile below (tap filled cell to remove)',
+        bankTitle: 'Number Bank (Tap to place)',
+        remaining: (n) => `Left: ${n}`,
+        clear: 'Reset',
+        hint: 'Hint',
+        mapBtn: 'Level Map',
+        vTitle: (n) => n === 100 ? '🏆 Champion! All 100 Levels Cleared!' : `Awesome! Level ${n} Complete!`,
+        vHints: (n) => `💡 Hints: ${n}`,
+        replay: 'Replay',
+        next: 'Next Level',
+        mTitle: 'Level Map (1–100)',
+        unlock: '🔓 Unlock All Levels (Test Mode)',
+        allDone: 'All cells filled — check highlighted red equations!'
+      }
+    };
+
+    const STORAGE_KEY = 'mathgrid_100_progress_v2';
+    let state = {
+      lang: 'bn',
+      sound: true,
+      unlockAll: false,
+      currentLevel: 1,
+      highestUnlocked: 1,
+      stars: {}
+    };
+
+    // Active puzzle runtime state
+    let puzzle = null;
+    let placed = {};      // "r,c" -> { val, bankIdx, hinted }
+    let bankItems = [];   // [{ val, used }]
+    let selectedKey = null;
+    let hintsUsed = 0;
+    let seconds = 0;
+    let timerId = null;
+    let solved = false;
+
+    // Load saved progress safely
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        state = Object.assign(state, saved);
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function toDigits(val) {
+      const str = String(val);
+      if (state.lang !== 'bn') return str;
+      return str.replace(/\d/g, d => BN_DIGITS[Number(d)]);
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return toDigits(`${m}:${s}`);
+    }
+
+    // Synthesized Web Audio sounds (zero audio file dependencies)
+    let audioCtx = null;
+    function playTone(freq, dur, type = 'sine', gainVal = 0.08) {
+      if (!state.sound) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function sfxTap() { playTone(520, 0.06, 'triangle', 0.07); }
+    function sfxRemove() { playTone(320, 0.07, 'sine', 0.06); }
+    function sfxError() { playTone(190, 0.16, 'sawtooth', 0.06); }
+    function sfxWin() {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.18, 'triangle', 0.09), i * 85);
+      });
+    }
+
+    function evalOp(a, op, b) {
+      if (op === '+') return a + b;
+      if (op === '-') return a - b;
+      if (op === '*') return a * b;
+      if (op === '/') return b !== 0 && a % b === 0 ? a / b : null;
+      return null;
+    }
+
+    function keyOf(r, c) { return `${r},${c}`; }
+
+    function getCellNumber(r, c) {
+      const k = keyOf(r, c);
+      if (isBlankKey(k)) {
+        return placed[k] ? placed[k].val : null;
+      }
+      const v = puzzle.grid[r][c];
+      return typeof v === 'number' ? v : null;
+    }
+
+    let blankSet = new Set();
+    function isBlankKey(k) { return blankSet.has(k); }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startLevel(lvlNum) {
+      lvlNum = Math.max(1, Math.min(100, lvlNum));
+      state.currentLevel = lvlNum;
+      saveState();
+
+      puzzle = LEVELS[lvlNum - 1];
+      blankSet = new Set(puzzle.blanks.map(([r, c]) => keyOf(r, c)));
+      placed = {};
+      hintsUsed = 0;
+      seconds = 0;
+      solved = false;
+
+      // Build shuffled tile bank from exact solution values of blanks
+      const values = puzzle.blanks.map(([r, c]) => puzzle.grid[r][c]);
+      bankItems = shuffle(values).map(val => ({ val, used: false }));
+
+      // Auto-select first blank cell
+      selectedKey = keyOf(puzzle.blanks[0][0], puzzle.blanks[0][1]);
+
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (!solved) {
+          seconds++;
+          document.getElementById('uiTimer').textContent = formatTime(seconds);
+        }
+      }, 1000);
+
+      document.getElementById('victoryModal').classList.remove('open');
+      document.getElementById('mapModal').classList.remove('open');
+      renderAll();
+    }
+
+    function selectNextEmptyBlank() {
+      for (const [r, c] of puzzle.blanks) {
+        const k = keyOf(r, c);
+        if (!placed[k]) {
+          selectedKey = k;
+          return;
+        }
+      }
+      selectedKey = null;
+    }
+
+    function placeFromBank(bankIdx) {
+      if (solved) return;
+      const item = bankItems[bankIdx];
+      if (!item || item.used) return;
+
+      if (!selectedKey || placed[selectedKey]) {
+        selectNextEmptyBlank();
+      }
+      if (!selectedKey) return;
+
+      item.used = true;
+      placed[selectedKey] = { val: item.val, bankIdx, hinted: false };
+      sfxTap();
+      selectNextEmptyBlank();
+      renderAll();
+      checkBoardState();
+    }
+
+    function removeFromCell(k) {
+      if (solved) return;
+      const entry = placed[k];
+      if (!entry || entry.hinted) return;
+      bankItems[entry.bankIdx].used = false;
+      delete placed[k];
+      selectedKey = k;
+      sfxRemove();
+      renderAll();
+    }
+
+    function useHint() {
+      if (solved) return;
+      // Pick selected blank if not hinted, otherwise first un-solved/wrong blank
+      let targetKey = null;
+      if (selectedKey && (!placed[selectedKey] || !placed[selectedKey].hinted)) {
+        targetKey = selectedKey;
+      } else {
+        for (const [r, c] of puzzle.blanks) {
+          const k = keyOf(r, c);
+          if (!placed[k] || placed[k].val !== puzzle.grid[r][c]) {
+            targetKey = k;
+            break;
+          }
+        }
+      }
+      if (!targetKey) return;
+
+      const [tr, tc] = targetKey.split(',').map(Number);
+      const correctVal = puzzle.grid[tr][tc];
+
+      // If target already has a placed tile, free it first
+      if (placed[targetKey]) {
+        bankItems[placed[targetKey].bankIdx].used = false;
+        delete placed[targetKey];
+      }
+
+      // Find an unused bank tile matching correctVal; if it's currently placed elsewhere, reclaim it
+      let bIdx = bankItems.findIndex(it => !it.used && it.val === correctVal);
+      if (bIdx === -1) {
+        for (const [ok, entry] of Object.entries(placed)) {
+          if (!entry.hinted && entry.val === correctVal) {
+            bIdx = entry.bankIdx;
+            bankItems[bIdx].used = false;
+            delete placed[ok];
+            break;
+          }
+        }
+      }
+      if (bIdx === -1) return;
+
+      bankItems[bIdx].used = true;
+      placed[targetKey] = { val: correctVal, bankIdx: bIdx, hinted: true };
+      hintsUsed++;
+      sfxTap();
+      selectNextEmptyBlank();
+      renderAll();
+      checkBoardState();
+    }
+
+    function resetLevel() {
+      if (solved) return;
+      for (const [k, entry] of Object.entries(placed)) {
+        if (!entry.hinted) {
+          bankItems[entry.bankIdx].used = false;
+          delete placed[k];
+        }
+      }
+      selectNextEmptyBlank();
+      sfxRemove();
+      renderAll();
+    }
+
+    function evaluateEquations() {
+      const cellStatus = {}; // "r,c" -> 'ok' | 'bad'
+      let allFilled = true;
+      let allCorrect = true;
+
+      for (const [r, c] of puzzle.blanks) {
+        if (!placed[keyOf(r, c)]) allFilled = false;
+      }
+
+      for (const eq of puzzle.eqs) {
+        const a = getCellNumber(eq[0][0], eq[0][1]);
+        const op = puzzle.grid[eq[1][0]][eq[1][1]];
+        const b = getCellNumber(eq[2][0], eq[2][1]);
+        const c = getCellNumber(eq[4][0], eq[4][1]);
+
+        if (a !== null && b !== null && c !== null) {
+          const ok = evalOp(a, op, b) === c;
+          if (!ok) allCorrect = false;
+          for (const [er, ec] of [eq[0], eq[2], eq[4]]) {
+            const ek = keyOf(er, ec);
+            // 'bad' overrides 'ok' if cell belongs to one valid and one invalid equation
+            if (!ok) cellStatus[ek] = 'bad';
+            else if (cellStatus[ek] !== 'bad') cellStatus[ek] = 'ok';
+          }
+        } else {
+          allCorrect = false;
+        }
+      }
+      return { cellStatus, allFilled, allCorrect };
+    }
+
+    function checkBoardState() {
+      const { allFilled, allCorrect } = evaluateEquations();
+      if (allFilled && !allCorrect) {
+        sfxError();
+      }
+      if (allFilled && allCorrect && !solved) {
+        solved = true;
+        clearInterval(timerId);
+        sfxWin();
+
+        const earnedStars = hintsUsed === 0 ? 3 : (hintsUsed === 1 ? 2 : 1);
+        const prev = state.stars[puzzle.id] || 0;
+        state.stars[puzzle.id] = Math.max(prev, earnedStars);
+        if (puzzle.id >= state.highestUnlocked && puzzle.id < 100) {
+          state.highestUnlocked = puzzle.id + 1;
+        }
+        saveState();
+        updateHeaderStats();
+
+        const t = TEXT[state.lang];
+        document.getElementById('vTitle').textContent = t.vTitle(puzzle.id);
+        document.getElementById('vStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+        document.getElementById('vTime').textContent = `⏱️ ${formatTime(seconds)}`;
+        document.getElementById('vHints').textContent = t.vHints(hintsUsed);
+        document.getElementById('btnNextLevel').style.display = puzzle.id < 100 ? 'flex' : 'none';
+        setTimeout(() => {
+          document.getElementById('victoryModal').classList.add('open');
+        }, 260);
+      }
+    }
+
+    function updateHeaderStats() {
+      const total = Object.values(state.stars).reduce((a, b) => a + b, 0);
+      document.getElementById('uiTotalStars').textContent = toDigits(total);
+    }
+
+    function renderAll() {
+      const t = TEXT[state.lang];
+      document.getElementById('uiTitle').textContent = t.title;
+      document.getElementById('uiSub').textContent = t.sub;
+      document.getElementById('btnLang').textContent = t.langBtn;
+      document.getElementById('btnSound').textContent = state.sound ? '🔊' : '🔇';
+      document.getElementById('uiLevel').textContent = t.level(puzzle.id);
+
+      const tierEl = document.getElementById('uiTier');
+      tierEl.textContent = t.tiers[puzzle.tier];
+      tierEl.className = `tier-pill tier-${puzzle.tier}`;
+
+      document.getElementById('uiTimer').textContent = formatTime(seconds);
+      document.getElementById('uiBankTitle').textContent = t.bankTitle;
+      document.getElementById('uiClear').textContent = t.clear;
+      document.getElementById('uiHint').textContent = t.hint;
+      document.getElementById('uiSkip').textContent = t.mapBtn;
+      document.getElementById('uiReplay').textContent = t.replay;
+      document.getElementById('uiNext').textContent = t.next;
+      document.getElementById('mTitle').textContent = t.mTitle;
+      document.getElementById('uiUnlockLabel').textContent = t.unlock;
+      document.getElementById('chkUnlockAll').checked = state.unlockAll;
+
+      updateHeaderStats();
+
+      const { cellStatus, allFilled, allCorrect } = evaluateEquations();
+      const rem = bankItems.filter(it => !it.used).length;
+      document.getElementById('uiRemaining').textContent = t.remaining(rem);
+      document.getElementById('uiHelper').textContent = (allFilled && !allCorrect) ? t.allDone : t.helper;
+
+      // Render Grid
+      const gridEl = document.getElementById('grid');
+      gridEl.className = `grid size-${puzzle.size}`;
+      gridEl.innerHTML = '';
+
+      for (let r = 0; r < puzzle.size; r++) {
+        for (let c = 0; c < puzzle.size; c++) {
+          const val = puzzle.grid[r][c];
+          const k = keyOf(r, c);
+          const div = document.createElement('div');
+
+          if (val === null || val === undefined) {
+            div.className = 'cell empty';
+          } else if (typeof val === 'string') {
+            div.className = val === '=' ? 'cell eq' : 'cell op';
+            div.textContent = OP_SYMBOLS[val] || val;
+          } else if (isBlankKey(k)) {
+            div.className = 'cell blank';
+            const entry = placed[k];
+            if (entry) {
+              div.classList.add('filled');
+              if (entry.hinted) div.classList.add('hinted');
+              div.textContent = toDigits(entry.val);
+            }
+            if (selectedKey === k && !solved) {
+              div.classList.add('selected');
+            }
+            if (cellStatus[k] === 'ok') div.classList.add('eq-ok');
+            if (cellStatus[k] === 'bad') div.classList.add('eq-bad');
+
+            div.addEventListener('click', () => {
+              if (solved) return;
+              if (placed[k] && !placed[k].hinted) {
+                removeFromCell(k);
+              } else if (!placed[k]) {
+                selectedKey = k;
+                sfxTap();
+                renderAll();
+              }
+            });
+          } else {
+            div.className = 'cell fixed';
+            div.textContent = toDigits(val);
+            if (cellStatus[k] === 'ok') div.classList.add('eq-ok');
+            if (cellStatus[k] === 'bad') div.classList.add('eq-bad');
+          }
+          gridEl.appendChild(div);
+        }
+      }
+
+      // Render Bank
+      const bankEl = document.getElementById('bank');
+      bankEl.innerHTML = '';
+      bankItems.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'num-tile';
+        btn.disabled = item.used;
+        btn.textContent = toDigits(item.val);
+        btn.addEventListener('click', () => placeFromBank(idx));
+        bankEl.appendChild(btn);
+      });
+    }
+
+    function renderLevelMap() {
+      const grid = document.getElementById('levelGrid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= 100; i++) {
+        const btn = document.createElement('button');
+        const unlocked = state.unlockAll || i <= state.highestUnlocked;
+        const st = state.stars[i] || 0;
+        btn.className = 'lvl-item';
+        if (st > 0) btn.classList.add('done');
+        if (i === state.currentLevel) btn.classList.add('current');
+        btn.disabled = !unlocked;
+        btn.innerHTML = `<span>${toDigits(i)}</span><span class="lvl-stars">${st > 0 ? '★'.repeat(st) : (unlocked ? '•••' : '🔒')}</span>`;
+        if (unlocked) {
+          btn.addEventListener('click', () => startLevel(i));
+        }
+        grid.appendChild(btn);
+      }
+    }
+
+    // Event bindings
+    document.getElementById('btnLang').addEventListener('click', () => {
+      state.lang = state.lang === 'bn' ? 'en' : 'bn';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('btnSound').addEventListener('click', () => {
+      state.sound = !state.sound;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('btnMap').addEventListener('click', () => {
+      renderLevelMap();
+      document.getElementById('mapModal').classList.add('open');
+    });
+
+    document.getElementById('btnPrevNext').addEventListener('click', () => {
+      renderLevelMap();
+      document.getElementById('mapModal').classList.add('open');
+    });
+
+    document.getElementById('btnCloseMap').addEventListener('click', () => {
+      document.getElementById('mapModal').classList.remove('open');
+    });
+
+    document.getElementById('chkUnlockAll').addEventListener('change', (e) => {
+      state.unlockAll = e.target.checked;
+      saveState();
+      renderLevelMap();
+    });
+
+    document.getElementById('btnClear').addEventListener('click', resetLevel);
+    document.getElementById('btnHint').addEventListener('click', useHint);
+    document.getElementById('btnReplay').addEventListener('click', () => startLevel(puzzle.id));
+    document.getElementById('btnNextLevel').addEventListener('click', () => startLevel(puzzle.id + 1));
+
+    // Close modals on backdrop click
+    document.getElementById('mapModal').addEventListener('click', (e) => {
+      if (e.target.id === 'mapModal') e.target.classList.remove('open');
+    });
+
+    // Keyboard shortcut support (Backspace clears selected cell, Escape closes map)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('mapModal').classList.remove('open');
+      } else if (e.key === 'Backspace' && selectedKey && placed[selectedKey]) {
+        removeFromCell(selectedKey);
+      }
+    });
+
+    // Boot game
+    startLevel(state.currentLevel);
+  })();
+  </script>
+</body>
+</html>
